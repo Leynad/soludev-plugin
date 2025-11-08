@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  soludev-plugin-connector:
+    build: .
+    image: soludev-plugin:latest
+    container_name: soludev-plugin-connector
+    env_file: .env
+    networks:
+      - anecdotes-network
+    restart: unless-stopped
+
+networks:
+  anecdotes-network:
+    driver: bridge
