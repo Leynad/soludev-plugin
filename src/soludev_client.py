@@ -16,60 +16,48 @@ class SoluDevClient:
     def authenticate(self) -> bool:
         try:
             url = f"{self.base_url}/login"
-            payload = {
-                'username': self.username,
-                'api_key': self.api_key
-            }
-            
+            payload = {'username': self.username, 'api_key': self.api_key}
             logger.info(f"Authenticating with SoluDev at {url}")
             response = self.session.post(url, json=payload, timeout=Config.REQUEST_TIMEOUT)
             response.raise_for_status()
-            
             data = response.json()
             self.access_token = data.get('access_token')
-            logger.debug(f"Login response: {data}")
-            logger.info("Successfully authenticated with SoluDev. Token expires in 3600 seconds")
+            logger.info("Successfully authenticated with SoluDev")
             return True
-        except requests.exceptions.RequestException as e:
+        except Exception as e:
             logger.error(f"Authentication failed: {str(e)}")
             return False
     
-    def get_users(self) -> Optional[List[Dict]]:
+    def get_users(self) -> Optional[List]:
         try:
-            if not self.access_token:
-                if not self.authenticate():
-                    return None
-            
+            if not self.access_token and not self.authenticate():
+                return None
             url = f"{self.base_url}/users"
             headers = {'Authorization': f'Bearer {self.access_token}'}
-            
             logger.info("Fetching users from SoluDev...")
             response = self.session.get(url, headers=headers, timeout=Config.REQUEST_TIMEOUT)
             response.raise_for_status()
-            
-            users = response.json()
+            data = response.json()
+            users = data.get('users', [])
             logger.info(f"Successfully fetched {len(users)} users")
             return users
-        except requests.exceptions.RequestException as e:
+        except Exception as e:
             logger.error(f"Failed to fetch users: {str(e)}")
             return None
     
-    def get_roles(self) -> Optional[List[Dict]]:
+    def get_roles(self) -> Optional[List]:
         try:
-            if not self.access_token:
-                if not self.authenticate():
-                    return None
-            
+            if not self.access_token and not self.authenticate():
+                return None
             url = f"{self.base_url}/roles"
             headers = {'Authorization': f'Bearer {self.access_token}'}
-            
             logger.info("Fetching roles from SoluDev...")
             response = self.session.get(url, headers=headers, timeout=Config.REQUEST_TIMEOUT)
             response.raise_for_status()
-            
-            roles = response.json()
+            data = response.json()
+            roles = data.get('roles', [])
             logger.info(f"Successfully fetched {len(roles)} roles")
             return roles
-        except requests.exceptions.RequestException as e:
+        except Exception as e:
             logger.error(f"Failed to fetch roles: {str(e)}")
             return None
